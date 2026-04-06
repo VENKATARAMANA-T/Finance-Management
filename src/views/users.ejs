@@ -1,0 +1,43 @@
+<%- include('partials/header', { title, activePage }) %>
+
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">User management</p>
+    <h1>Users and access levels</h1>
+    <p class="hero-copy">Admin-facing EJS output for user role and status management.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach((user) => { %>
+          <tr>
+            <td><%= user.name %></td>
+            <td><%= user.email %></td>
+            <td><span class="badge role"><%= user.role %></span></td>
+            <td><span class="badge <%= user.status %>"><%= user.status %></span></td>
+            <td><%= new Date(user.createdAt).toLocaleDateString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-summary">
+    <span>Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+    <span>Total Users: <%= pagination.total %></span>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

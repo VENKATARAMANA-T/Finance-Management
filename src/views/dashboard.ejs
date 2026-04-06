@@ -1,0 +1,105 @@
+<%- include('partials/header', { title, activePage }) %>
+
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Dashboard overview</p>
+    <h1>Financial summary at a glance</h1>
+    <p class="hero-copy">Server-rendered from MongoDB aggregations through the dashboard service layer.</p>
+  </div>
+  <div class="mini-kpi">
+    <span>Total Users</span>
+    <strong><%= userCount %></strong>
+  </div>
+</section>
+
+<section class="grid four-up metrics">
+  <article class="card metric-card">
+    <span>Total Income</span>
+    <strong>$<%= Number(summary.totals.totalIncome || 0).toLocaleString() %></strong>
+  </article>
+  <article class="card metric-card">
+    <span>Total Expenses</span>
+    <strong>$<%= Number(summary.totals.totalExpenses || 0).toLocaleString() %></strong>
+  </article>
+  <article class="card metric-card">
+    <span>Net Balance</span>
+    <strong>$<%= Number(summary.totals.netBalance || 0).toLocaleString() %></strong>
+  </article>
+  <article class="card metric-card">
+    <span>Transactions</span>
+    <strong><%= summary.totals.transactionCount || 0 %></strong>
+  </article>
+</section>
+
+<section class="grid two-up">
+  <article class="card">
+    <h2>Category Totals</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Total</th>
+            <th>Breakdown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% summary.categoryTotals.forEach((row) => { %>
+            <tr>
+              <td><%= row.category %></td>
+              <td>$<%= Number(row.total).toLocaleString() %></td>
+              <td>
+                <%= row.breakdown.map((item) => `${item.type}: $${Number(item.amount).toLocaleString()}`).join(' | ') %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="card">
+    <h2>Monthly Trends</h2>
+    <div class="trend-list">
+      <% summary.monthlyTrends.forEach((row) => { %>
+        <div class="trend-row">
+          <div>
+            <strong><%= row.period %></strong>
+            <p>Income $<%= Number(row.income).toLocaleString() %> / Expense $<%= Number(row.expense).toLocaleString() %></p>
+          </div>
+          <span>Net $<%= Number(row.net).toLocaleString() %></span>
+        </div>
+      <% }) %>
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Recent Activity</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% transactions.forEach((item) => { %>
+          <tr>
+            <td><%= new Date(item.date).toLocaleDateString() %></td>
+            <td><%= item.category %></td>
+            <td><span class="badge <%= item.type %>"><%= item.type %></span></td>
+            <td>$<%= Number(item.amount).toLocaleString() %></td>
+            <td><%= item.notes || '-' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

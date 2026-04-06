@@ -1,0 +1,64 @@
+<%- include('partials/header', { title, activePage }) %>
+
+<section class="single-column">
+  <div class="card form-card">
+    <p class="eyebrow">JWT authentication</p>
+    <h1>Login to the finance dashboard API</h1>
+    <p>Use the seeded admin credentials from your .env file or any active user created through the API.</p>
+
+    <form id="loginForm" class="stack-form">
+      <label>
+        Email
+        <input type="email" name="email" placeholder="admin@example.com" required />
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" placeholder="Enter password" required />
+      </label>
+      <button type="submit" class="button primary full-width">Sign in</button>
+    </form>
+
+    <div id="loginResponse" class="response-box hidden"></div>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('loginForm');
+  const responseBox = document.getElementById('loginResponse');
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+
+    responseBox.classList.remove('hidden');
+    responseBox.textContent = 'Signing in...';
+
+    try {
+      const response = await fetch('<%= apiBaseUrl %>', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
+      }
+
+      localStorage.setItem('financeToken', data.token);
+      responseBox.innerHTML = `
+        <strong>Login successful</strong>
+        <pre>${JSON.stringify(data, null, 2)}</pre>
+      `;
+    } catch (error) {
+      responseBox.textContent = error.message;
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

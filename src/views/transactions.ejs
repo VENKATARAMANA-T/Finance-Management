@@ -1,0 +1,45 @@
+<%- include('partials/header', { title, activePage }) %>
+
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">Transaction explorer</p>
+    <h1>Financial record list</h1>
+    <p class="hero-copy">This view is rendered from the same filtered data source used by the JSON API.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Notes</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% transactions.forEach((item) => { %>
+          <tr>
+            <td><%= new Date(item.date).toLocaleDateString() %></td>
+            <td><%= item.category %></td>
+            <td><span class="badge <%= item.type %>"><%= item.type %></span></td>
+            <td>$<%= Number(item.amount).toLocaleString() %></td>
+            <td><%= item.notes || '-' %></td>
+            <td><%= item.isDeleted ? 'Deleted' : 'Active' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination-summary">
+    <span>Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+    <span>Total Records: <%= pagination.total %></span>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

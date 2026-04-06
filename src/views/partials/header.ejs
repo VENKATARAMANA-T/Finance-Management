@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %> | Finance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/public/css/styles.css" />
+  </head>
+  <body>
+    <div class="background"></div>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">FD</span>
+        <div>
+          <strong>Finance Dashboard</strong>
+          <p>MongoDB, Express, JWT, MVC</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/" class="<%= activePage === 'home' ? 'active' : '' %>">Home</a>
+        <a href="/dashboard" class="<%= activePage === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/transactions" class="<%= activePage === 'transactions' ? 'active' : '' %>">Transactions</a>
+        <a href="/users" class="<%= activePage === 'users' ? 'active' : '' %>">Users</a>
+        <a href="/login" class="<%= activePage === 'login' ? 'active' : '' %>">Login</a>
+      </nav>
+    </header>
+    <main class="page-shell">
