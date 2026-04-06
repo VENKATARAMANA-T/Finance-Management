@@ -25,7 +25,8 @@ const seedAdmin = async () => {
 
 if (require.main === module) {
   const dotenv = require('dotenv');
-  dotenv.config();
+  const path = require('path');
+  dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
   const connectDB = require('../config/database');
 
