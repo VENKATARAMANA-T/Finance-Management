@@ -2,42 +2,71 @@
 
 Finance Data Processing and Access Control Backend
 
-Base URL: /api/v1
+## Overview
+
+This backend provides authenticated finance record management, role-based access control, and dashboard summary analytics.
+
+Base URL:
+
+- Local development: `http://localhost:5000/api/v1`
+- Health check: `GET /api/v1/health`
 
 ## Authentication
 
-All protected routes require a Bearer token in the Authorization header.
+Protected routes require this header:
 
-Example:
-
+```http
 Authorization: Bearer <token>
+```
+
+The token is returned by the login endpoint.
+
+## Common Response Format
+
+Successful responses generally follow this pattern:
+
+```json
+{
+  "success": true,
+  "data": {}
+}
+```
+
+Validation and access errors return a clear message with an HTTP status code such as 400, 401, 403, or 404.
 
 ## Health Check
 
-GET /health
+### GET /api/v1/health
 
-Response:
+Confirms that the API is running.
 
+Example response:
+
+```json
 {
   "success": true,
   "message": "Finance backend is running"
 }
+```
 
 ## Auth
 
-### POST /auth/login
+### POST /api/v1/auth/login
 
-Login with email and password.
+Authenticates a user and returns a JWT token.
 
 Request body:
 
+```json
 {
   "email": "admin@example.com",
   "password": "password123"
 }
+```
 
-Response:
+Example response:
 
+```json
 {
   "success": true,
   "token": "jwt-token",
@@ -49,35 +78,37 @@ Response:
     "status": "active"
   }
 }
+```
 
-### GET /auth/me
+### GET /api/v1/auth/me
 
-Returns the authenticated user profile.
+Returns the currently authenticated user profile.
 
-Protected: Yes
+Protected roles: viewer, analyst, admin
 
 ## Users
 
 All user routes require admin access.
 
-### GET /users
+### GET /api/v1/users
 
-List users with optional filters.
+Lists users with pagination and optional filters.
 
 Query params:
 
-- page
-- limit
-- role
-- status
-- search
+- `page`
+- `limit`
+- `role`
+- `status`
+- `search`
 
-### POST /users
+### POST /api/v1/users
 
-Create a new user.
+Creates a new user.
 
 Request body:
 
+```json
 {
   "name": "John Doe",
   "email": "john@example.com",
@@ -85,57 +116,61 @@ Request body:
   "role": "viewer",
   "status": "active"
 }
+```
 
-### GET /users/:id
+### GET /api/v1/users/:id
 
-Get a user by ID.
+Returns a single user by ID.
 
-### PATCH /users/:id
+### PATCH /api/v1/users/:id
 
-Update a user.
+Updates one or more user fields.
 
-### PATCH /users/:id/status
+### PATCH /api/v1/users/:id/status
 
-Update only the user status.
+Updates only the user status.
 
 Request body:
 
+```json
 {
   "status": "inactive"
 }
+```
 
 ## Transactions
 
-### GET /transactions
+### GET /api/v1/transactions
 
-List financial records with pagination and filtering.
+Lists financial records with pagination and filtering.
 
-Allowed roles: viewer, analyst, admin
+Protected roles: viewer, analyst, admin
 
 Query params:
 
-- page
-- limit
-- type
-- category
-- search
-- startDate
-- endDate
+- `page`
+- `limit`
+- `type`
+- `category`
+- `search`
+- `startDate`
+- `endDate`
 
-### GET /transactions/:id
+### GET /api/v1/transactions/:id
 
-Get a transaction by ID.
+Returns a single transaction by ID.
 
-Allowed roles: viewer, analyst, admin
+Protected roles: viewer, analyst, admin
 
-### POST /transactions
+### POST /api/v1/transactions
 
-Create a transaction.
+Creates a financial record.
 
-Allowed roles: admin
+Protected roles: admin
 
 Request body:
 
+```json
 {
   "amount": 2500,
   "type": "income",
@@ -143,48 +178,55 @@ Request body:
   "date": "2026-04-06",
   "notes": "Monthly salary"
 }
+```
 
-### PATCH /transactions/:id
+### PATCH /api/v1/transactions/:id
 
-Update a transaction.
+Updates a transaction.
 
-Allowed roles: admin
+Protected roles: admin
 
-### DELETE /transactions/:id
+### DELETE /api/v1/transactions/:id
 
-Soft delete a transaction.
+Soft deletes a transaction instead of removing it permanently.
 
-Allowed roles: admin
+Protected roles: admin
 
 ## Dashboard
 
-### GET /dashboard/summary
+### GET /api/v1/dashboard/summary
 
-Returns summary analytics for the dashboard.
+Returns summary analytics for dashboard use.
 
-Allowed roles: viewer, analyst, admin
+Protected roles: viewer, analyst, admin
 
 Optional query params:
 
-- startDate
-- endDate
+- `startDate`
+- `endDate`
 
-Response includes:
+The summary includes:
 
 - total income
 - total expenses
 - net balance
 - transaction count
-- category totals
+- category-wise totals
 - monthly trends
 - recent activity
 
+## Access Control Summary
+
+- Viewer: can view dashboard data and transaction records
+- Analyst: can view dashboard data, transaction records, and insights
+- Admin: can manage users and full transaction CRUD
+
 ## Error Handling
 
-Validation errors return 400.
-Unauthorized access returns 401.
-Forbidden access returns 403.
-Missing resources return 404.
+- `400 Bad Request`: invalid or missing input
+- `401 Unauthorized`: missing or invalid token
+- `403 Forbidden`: authenticated but not allowed
+- `404 Not Found`: resource does not exist
 
 ## Notes
 
