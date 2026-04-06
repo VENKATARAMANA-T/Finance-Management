@@ -3,13 +3,6 @@ const dashboardService = require('../services/dashboardService');
 const transactionService = require('../services/transactionService');
 const User = require('../models/User');
 
-const renderHome = (req, res) => {
-  res.render('home', {
-    title: 'Finance Dashboard Backend',
-    activePage: 'home'
-  });
-};
-
 const renderLogin = (req, res) => {
   res.render('login', {
     title: 'Login',
@@ -86,7 +79,6 @@ const renderUsers = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  renderHome,
   renderLogin,
   renderDashboard,
   renderTransactions,

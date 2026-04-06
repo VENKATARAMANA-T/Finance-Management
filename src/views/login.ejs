@@ -1,30 +1,58 @@
 <%- include('partials/header', { title, activePage }) %>
 
-<section class="single-column">
-  <div class="card form-card">
-    <p class="eyebrow">JWT authentication</p>
-    <h1>Login to the finance dashboard API</h1>
-    <p>Use the seeded admin credentials from your .env file or any active user created through the API.</p>
-
-    <form id="loginForm" class="stack-form">
-      <label>
-        Email
-        <input type="email" name="email" placeholder="admin@example.com" required />
-      </label>
-      <label>
-        Password
-        <input type="password" name="password" placeholder="Enter password" required />
-      </label>
-      <button type="submit" class="button primary full-width">Sign in</button>
-    </form>
-
-    <div id="loginResponse" class="response-box hidden"></div>
+<div class="sm:mx-auto sm:w-full sm:max-w-md w-full bg-white py-12 px-8 shadow-xl sm:rounded-xl border border-gray-100">
+  <div class="text-center mb-10">
+    <div class="flex justify-center items-center gap-2 text-blue-600 font-bold tracking-tight text-3xl mb-4">
+      <i class="fa-solid fa-wallet text-4xl"></i> FinancePro
+    </div>
+    <h2 class="text-2xl font-bold text-gray-900 leading-tight">Sign in to your account</h2>
+    <p class="text-sm mt-2 text-gray-500">Access your financial administration dashboard</p>
   </div>
-</section>
+
+  <form id="loginForm" class="space-y-6">
+    <div>
+      <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <i class="fa-regular fa-envelope text-gray-400"></i>
+        </div>
+        <input type="email" name="email" id="email" required class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 h-11 sm:text-sm border-gray-300 rounded-md border" placeholder="admin@example.com">
+      </div>
+    </div>
+
+    <div>
+      <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <i class="fa-solid fa-lock text-gray-400"></i>
+        </div>
+        <input type="password" name="password" id="password" required class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 h-11 sm:text-sm border-gray-300 rounded-md border" placeholder="••••••••">
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <div class="flex items-center">
+        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+        <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+          Remember me
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <button type="submit" id="submitBtn" class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+        <i class="fa-solid fa-arrow-right-to-bracket mr-2 flex self-center mt-1"></i> Sign in
+      </button>
+    </div>
+  </form>
+
+  <div id="loginResponse" class="mt-6 hidden bg-red-50 p-4 border-l-4 border-red-500 rounded text-sm text-red-700 shadow-sm"></div>
+</div>
 
 <script>
   const form = document.getElementById('loginForm');
   const responseBox = document.getElementById('loginResponse');
+  const submitBtn = document.getElementById('submitBtn');
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -32,31 +60,31 @@
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
 
-    responseBox.classList.remove('hidden');
-    responseBox.textContent = 'Signing in...';
+    const originalContent = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-2"></i> Authenticating...';
+    submitBtn.disabled = true;
+    
+    responseBox.classList.add('hidden');
 
     try {
       const response = await fetch('<%= apiBaseUrl %>', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed');
-      }
+      if (!response.ok) throw new Error(data.message || 'Login failed Check email/password or server response');
 
       localStorage.setItem('financeToken', data.token);
-      responseBox.innerHTML = `
-        <strong>Login successful</strong>
-        <pre>${JSON.stringify(data, null, 2)}</pre>
-      `;
+      window.location.href = '/dashboard'; // automatically redirect to dashboard
     } catch (error) {
-      responseBox.textContent = error.message;
+      submitBtn.innerHTML = originalContent;
+      submitBtn.disabled = false;
+      
+      responseBox.classList.remove('hidden');
+      responseBox.innerHTML = `<strong>Error</strong><br/>${error.message}`;
     }
   });
 </script>

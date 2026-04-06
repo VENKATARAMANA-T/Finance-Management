@@ -18,5 +18,6 @@ router.post(
 );
 
 router.get('/me', protect, authController.getMe);
+router.get('/logout', authController.logout);
 
 module.exports = router;

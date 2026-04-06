@@ -1,6 +1,25 @@
-    </main>
-    <footer class="footer">
-      <p>Finance backend demo UI rendered with EJS.</p>
-    </footer>
-  </body>
+<% if (activePage !== 'login') { %>
+      <footer class="mt-auto py-6 border-t border-gray-200 mt-12 text-center text-sm text-gray-500">
+        &copy; <%= new Date().getFullYear() %> FinancePro Analytics Dashboard
+      </footer>
+    </div>
+  </main>
+
+  <!-- Mobile nav script -->
+  <script>
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    if (mobileBtn) {
+      mobileBtn.addEventListener('click', () => {
+        const sidebar = document.querySelector('aside');
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('absolute');
+        sidebar.classList.toggle('z-50');
+        sidebar.classList.toggle('h-full');
+      });
+    }
+  </script>
+<% } else { %>
+  </main>
+<% } %>
+</body>
 </html>

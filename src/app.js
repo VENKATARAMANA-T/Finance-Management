@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
+const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
 
@@ -19,9 +20,10 @@ const app = express();
 
 // Security Middleware
 app.use(cors());
-app.use(helmet());
+app.use(helmet({ contentSecurityPolicy: false })); // Disable CSP to allow Tailwind CDN in views
 app.use(express.json({ limit: '10kb' })); // Restrict payload size
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+app.use(cookieParser()); // Parse cookies for SSR EJS views
 
 // Data Sanitization against NoSQL query injection
 app.use(mongoSanitize());
