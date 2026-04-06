@@ -80,6 +80,8 @@ If `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set, the app seeds a default admin use
 
 ## API Overview
 
+Full API documentation: [API_DOCUMENTATION.md](API_DOCUMENTATION.md)
+
 ### Auth
 
 - `POST /api/v1/auth/login`
